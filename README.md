@@ -51,20 +51,23 @@ unite.analysis.scell:latest
 ## Usage
 
 ### Prepare The Data
-Place samples data, metadata and processing options files to `{proc}` subdirectory of the `./data` directory on the host machine.
+Place samples data, metadata and processing options files to the `input` subdirectory of the `{proc}` directory in `./data` on the host machine.
 ```txt
 ./data
 └── {proc}
-    ├── sample-(n)
-        ├── features.tsv.gz
-        ├── barcodes.tsv.gz
-        └── matrix.mtx.gz
-    ├── matadata.tsv
-    ├── annotations.tsv
-    └── options.json 
+    ├── input
+    │   ├── samples
+    │   │   └── sample-(n)
+    │   │       ├── features.tsv.gz
+    │   │       ├── barcodes.tsv.gz
+    │   │       └── matrix.mtx.gz
+    │   ├── metadata.tsv
+    │   ├── annotations.tsv
+    │   └── options.json
+    └── output
 ```
 Where:
-- `sample-(n)` - directories with single cell RNA data for each sample.
+- `samples/sample-(n)` - directories with single cell RNA data for each sample (directory name is the `sample_id` in `metadata.tsv`).
 - `metadata.tsv` - metadata file where key column is `sample_id` and contains metadata for all required samples:
   ```tsv
   sample_id diagnosis sex age
@@ -110,4 +113,6 @@ Analysis will perform the following steps:
 - Read the metadata from `metadata.tsv` file and enrich samples data with related metadata.
 - Read the processing options from `options.json` file.
 - Perform the analysis according to the processing options.
-- Write resulting dataset to `data.h5ad` file.
+- Write resulting dataset to `output/result.data.h5ad` and result metadata (number of cells and genes) to `output/result.meta.json`.
+
+Input files are not removed by the analysis.

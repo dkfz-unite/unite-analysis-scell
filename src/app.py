@@ -21,6 +21,9 @@ if not os.path.exists(sys.argv[1]):
 
 
 root_path = sys.argv[1]
+input_path = root_path + "/input"
+samples_path = input_path + "/samples"
+output_path = root_path + "/output"
 print("Performing analysis " + os.path.basename(root_path))
 
 
@@ -77,13 +80,13 @@ def enreach_data(data: anndata.AnnData, meta: pandas.DataFrame):
     return data
 
 
-opt = read_options(root_path)
-meta = read_metadata(root_path)
+opt = read_options(input_path)
+meta = read_metadata(input_path)
 data = []
-dirs = list_dirs(root_path)
+dirs = list_dirs(samples_path)
 
 for dir_name in dirs:
-    dir_path = root_path + "/" + dir_name
+    dir_path = samples_path + "/" + dir_name
     sample_meta = meta.loc[meta["sample_id"] == dir_name,:]
     sample_data = read_data(dir_path)
     enreach_data(sample_data, sample_meta)
@@ -96,7 +99,7 @@ has_cell_types = False
 # Adding custom annotations
 if opt.meta:
     print("Adding custom annotations")
-    annotations = read_annotations(root_path)
+    annotations = read_annotations(input_path)
     annotations = annotations[~annotations.index.duplicated(keep='first')]
     indices = annotations.index.intersection(adata.obs.index)
     if (len(indices) > 0):
@@ -187,7 +190,8 @@ if opt.embedding:
 
 # Save result data
 print("Saving results")
-adata.write(root_path + "/result.data.h5ad")
+os.makedirs(output_path, exist_ok = True)
+adata.write(output_path + "/result.data.h5ad")
 
 # Save result metadata
 data = {
@@ -195,12 +199,7 @@ data = {
     "genes_number": adata.n_vars
 }
 
-with open(root_path + "/result.meta.json", "w") as file:
+with open(output_path + "/result.meta.json", "w") as file:
     json.dump(data, file)
-
-# Cleaning up the data
-for dir_name in dirs:
-    dir_path = root_path + "/" + dir_name
-    os.system("rm -r " + dir_path)
 
 print("Done")

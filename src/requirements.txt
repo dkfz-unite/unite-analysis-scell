@@ -1,3 +1,7 @@
 setuptools
 celltypist
 louvain
+# pynndescent 0.7 returns sparse arrays that scanpy 1.11 neighbors fails on (no getnnz)
+pynndescent<0.7
+# umap-learn 0.6 requires pynndescent>=0.7
+umap-learn<0.6
